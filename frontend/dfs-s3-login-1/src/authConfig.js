@@ -1,9 +1,9 @@
 export const msalConfig = {
     auth: {
-        clientId: "3cbc0426-09ed-4e59-b1ff-60981daa8762",
+        clientId: "d55ac199-8411-413d-9e15-0538eeaaf5a9",
 
         authority:
-            "https://login.microsoftonline.com/c2154212-c473-414a-9f88-8860491a518c",
+            "https://login.microsoftonline.com/8c916b90-791b-4d64-ad7d-c67f56220dfb",
 
         redirectUri: "http://localhost:3000/"
     },
@@ -19,6 +19,6 @@ export const loginRequest = {
 
 export const apiRequest = {
     scopes: [
-        "api://3cbc0426-09ed-4e59-b1ff-60981daa8762/acceso_as_user"
+        "api://d55ac199-8411-413d-9e15-0538eeaaf5a9/acceso_as_user"
     ]
 };
