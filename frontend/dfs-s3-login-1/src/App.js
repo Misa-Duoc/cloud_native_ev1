@@ -165,7 +165,7 @@ function App() {
 
         const rutaSolicitudes = puedeGestionarSolicitudes
           ? "/v2/solicitudes"
-          : "/api/solicitudes";
+          : "/v2/solicitudes/mias";
 
         const respuestaSolicitudes = await Axios.get(
           `${process.env.REACT_APP_API_BASE_URL}${rutaSolicitudes}`,
@@ -282,7 +282,7 @@ function App() {
       });
 
       const respuesta = await Axios.post(
-        `${process.env.REACT_APP_API_BASE_URL}/api/solicitudes`,
+        `${process.env.REACT_APP_API_BASE_URL}/v2/solicitudes`,
         solicitudRevisada,
         {
           headers: {
@@ -327,7 +327,7 @@ function App() {
       });
 
       const respuesta = await Axios.patch(
-        `${process.env.REACT_APP_API_BASE_URL}/api/solicitudes/${id}/estado`,
+        `${process.env.REACT_APP_API_BASE_URL}/v2/solicitudes/${id}/estado`,
         {
           estado: nuevoEstado
         },
@@ -422,7 +422,7 @@ function App() {
         );
       } else {
         const respuesta = await Axios.put(
-          `${process.env.REACT_APP_API_BASE_URL}/api/catalogo/${categoriaEditandoId}`,
+          `${process.env.REACT_APP_API_BASE_URL}/v2/catalogo/${categoriaEditandoId}`,
           peticion,
           configuracion
         );
@@ -490,7 +490,7 @@ function App() {
         await obtenerConfiguracionAutorizada();
 
       await Axios.delete(
-        `${process.env.REACT_APP_API_BASE_URL}/api/catalogo/${categoria.id}`,
+        `${process.env.REACT_APP_API_BASE_URL}/v2/catalogo/${categoria.id}`,
         configuracion
       );
 
@@ -548,7 +548,7 @@ function App() {
 
       if (prioridadEditandoId === null) {
         const respuesta = await Axios.post(
-          `${process.env.REACT_APP_API_BASE_URL}/api/catalogo/prioridades`,
+          `${process.env.REACT_APP_API_BASE_URL}/v2/catalogo/prioridades`,
           peticion,
           configuracion
         );
@@ -563,7 +563,7 @@ function App() {
         );
       } else {
         const respuesta = await Axios.put(
-          `${process.env.REACT_APP_API_BASE_URL}/api/catalogo/prioridades/${prioridadEditandoId}`,
+          `${process.env.REACT_APP_API_BASE_URL}/v2/catalogo/prioridades/${prioridadEditandoId}`,
           peticion,
           configuracion
         );
@@ -633,7 +633,7 @@ function App() {
         await obtenerConfiguracionAutorizada();
 
       await Axios.delete(
-        `${process.env.REACT_APP_API_BASE_URL}/api/catalogo/prioridades/${prioridadCatalogo.id}`,
+        `${process.env.REACT_APP_API_BASE_URL}/v2/catalogo/prioridades/${prioridadCatalogo.id}`,
         configuracion
       );
 
