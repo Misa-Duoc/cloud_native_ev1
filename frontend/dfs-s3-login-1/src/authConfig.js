@@ -5,7 +5,8 @@ export const msalConfig = {
         authority:
             "https://login.microsoftonline.com/8c916b90-791b-4d64-ad7d-c67f56220dfb",
 
-        redirectUri: "http://localhost:3000/"
+        //redirectUri: "https://localhost:3000/"
+        redirectUri: window.location.origin + "/" // Utilizamos este redirect uri, para que la app vuelva desde donde se inició (localhost o ip publica)
     },
 
     cache: {

@@ -149,7 +149,8 @@ public class SecurityConfig {
         config.setAllowedOrigins(
 
                 List.of(
-                        "http://localhost:3000")
+                        "http://localhost:3000",
+                        "https://52.6.180.165")
 
         );
 
