@@ -35,6 +35,8 @@ function App() {
   const [categorias, setCategorias] = useState([]);
   const [categoriaId, setCategoriaId] = useState("");
   const [errorCatalogo, setErrorCatalogo] = useState("");
+  const [categoriasDisponibles, setCategoriasDisponibles] = useState([]); // RabbitMQ
+  const [errorCategoriasDisponibles, setErrorCategoriasDisponibles] = useState(""); // rabbitMQ
 
   // Estados para administrar el catalogo
   const [nombreCategoria, setNombreCategoria] = useState("");
@@ -189,6 +191,21 @@ function App() {
           );
         }
 
+        if (rolesUsuario.includes("ROLE_CLIENTE")) {
+          setErrorCategoriasDisponibles("");
+
+          try {
+            const respuestaCategorias = await Axios.get(
+                `${process.env.REACT_APP_API_BASE_URL}/v2/solicitudes/categorias`,
+                configuracion
+            );
+            setCategoriasDisponibles(respuestaCategorias.data);
+          } catch {
+            setCategoriasDisponibles([]);
+            setErrorCategoriasDisponibles("No fue posible cargar las categorías disponibles.");
+          }
+        }
+
         try {
           const respuestaPrioridades = await Axios.get(
             `${process.env.REACT_APP_API_BASE_URL}/v2/catalogo/prioridades`,
@@ -234,8 +251,8 @@ function App() {
       return;
     }
 
-    const categoriaSeleccionada = categorias.find(
-      (categoria) => String(categoria.id) === categoriaId
+    const categoriaSeleccionada = categoriasDisponibles.find(
+        (categoria) => String(categoria.id) === categoriaId
     );
 
     if (!categoriaSeleccionada) {
@@ -444,9 +461,11 @@ function App() {
       setDescripcionCategoria("");
       setCategoriaEditandoId(null);
     } catch (error) {
-      console.error(error);
+      const { status, data } = error.response ?? {};
       setErrorCatalogo(
-        "No fue posible guardar la categoría."
+          status === 503 && typeof data?.mensaje === "string"
+              ? data.mensaje
+              : "No fue posible guardar la categoría."
       );
     } finally {
       setProcesandoCategoria(false);
@@ -1028,12 +1047,12 @@ function App() {
               className="form-select"
               value={categoriaId}
               onChange={(evento) => setCategoriaId(evento.target.value)}
-              disabled={categorias.length === 0}
+              disabled={categoriasDisponibles.length === 0}
               aria-describedby="ayudaCategoria"
             >
               <option value="">Selecciona una categoría</option>
 
-              {categorias.map((categoria) => (
+              {categoriasDisponibles.map((categoria) => (
                 <option key={categoria.id} value={categoria.id}>
                   {categoria.nombre}
                 </option>
@@ -1041,14 +1060,14 @@ function App() {
             </select>
 
             <div id="ayudaCategoria" className="form-text">
-              {categorias.length === 0
+              {categoriasDisponibles.length === 0
                 ? "No hay categorías disponibles."
                 : "Selecciona la categoría de la solicitud."}
             </div>
 
-            {errorCatalogo && (
+            {errorCategoriasDisponibles && (
               <div className="text-danger mt-1">
-                {errorCatalogo}
+                {errorCategoriasDisponibles}
               </div>
             )}
           </div>

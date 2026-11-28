@@ -22,6 +22,14 @@ public class SolicitudClienteServicio {
                                 .build();
         }
 
+        public ResponseEntity<Object> listarCategoriasDisponibles() {
+                return clienteSolicitudes
+                        .get()
+                        .uri("/api/solicitudes/categorias")
+                        .retrieve()
+                        .toEntity(Object.class);
+        }
+
         public ResponseEntity<Object> crearSolicitud(
                         String usuario,
                         Map<String, Object> peticion) {

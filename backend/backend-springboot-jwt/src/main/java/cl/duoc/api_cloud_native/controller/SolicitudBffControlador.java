@@ -24,6 +24,12 @@ public class SolicitudBffControlador {
         this.solicitudClienteServicio = solicitudClienteServicio;
     }
 
+    @GetMapping("/categorias")
+    @PreAuthorize("hasAuthority('ROLE_CLIENTE')")
+    public ResponseEntity<Object> listarCategoriasDisponibles() {
+        return solicitudClienteServicio.listarCategoriasDisponibles();
+    }
+
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_CLIENTE')")
     public ResponseEntity<Object> crearSolicitud(

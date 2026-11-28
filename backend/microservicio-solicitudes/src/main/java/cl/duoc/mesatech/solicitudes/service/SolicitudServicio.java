@@ -9,13 +9,22 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+import cl.duoc.mesatech.solicitudes.model.CategoriaLocal;
+import cl.duoc.mesatech.solicitudes.repository.CategoriaLocalRepositorio;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 @Service
 public class SolicitudServicio {
 
     private final SolicitudRepositorio solicitudRepositorio;
+    private final CategoriaLocalRepositorio categoriaLocalRepositorio;
 
-    public SolicitudServicio(SolicitudRepositorio solicitudRepositorio) {
+    public SolicitudServicio(
+            SolicitudRepositorio solicitudRepositorio,
+            CategoriaLocalRepositorio categoriaLocalRepositorio) {
         this.solicitudRepositorio = solicitudRepositorio;
+        this.categoriaLocalRepositorio = categoriaLocalRepositorio;
     }
 
     public Solicitud crearSolicitud(
@@ -26,14 +35,23 @@ public class SolicitudServicio {
 
         solicitud.setTitulo(peticion.getTitulo().trim());
         solicitud.setDescripcion(peticion.getDescripcion().trim());
-        solicitud.setCategoriaId(peticion.getCategoriaId());
-        solicitud.setCategoriaNombre(
-                peticion.getCategoriaNombre().trim());
+        CategoriaLocal categoria = categoriaLocalRepositorio.findById(peticion.getCategoriaId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "La categoría aún no está disponible en Solicitudes."
+                ));
+
+        solicitud.setCategoriaId(categoria.getCategoriaId());
+        solicitud.setCategoriaNombre(categoria.getNombre());
         solicitud.setPrioridad(
                 peticion.getPrioridad().trim());
         solicitud.setUsuario(usuario.trim());
 
         return solicitudRepositorio.save(solicitud);
+    }
+
+    public List<CategoriaLocal> listarCategoriasLocales() {
+        return categoriaLocalRepositorio.findAll();
     }
 
     public List<Solicitud> listarSolicitudesDelUsuario(String usuario) {

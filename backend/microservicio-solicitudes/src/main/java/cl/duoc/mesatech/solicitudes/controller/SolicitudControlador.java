@@ -38,6 +38,18 @@ public class SolicitudControlador {
                                 .body(solicitudCreada);
         }
 
+        @GetMapping("/categorias")
+        public List<CategoriaDisponible> listarCategorias() {
+                return solicitudServicio.listarCategoriasLocales().stream()
+                        .map(categoria -> new CategoriaDisponible(
+                                categoria.getCategoriaId(),
+                                categoria.getNombre()))
+                        .toList();
+        }
+
+        public record CategoriaDisponible(Long id, String nombre) {
+        }
+
         @GetMapping
         public List<Solicitud> listarSolicitudes(
                         @RequestHeader("X-Usuario") @NotBlank(message = "El usuario es obligatorio.") String usuario) {

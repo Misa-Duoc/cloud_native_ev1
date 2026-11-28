@@ -8,6 +8,8 @@ import org.springframework.web.client.RestClient;
 
 import java.util.Map;
 
+import org.springframework.web.client.HttpServerErrorException;
+
 @Service
 public class CatalogoClienteServicio {
 
@@ -32,16 +34,19 @@ public class CatalogoClienteServicio {
                 .toEntity(Object.class);
     }
 
-    public ResponseEntity<Object> crearCategoria(
-            Map<String, Object> peticion) {
-
-        return clienteCatalogo
-                .post()
-                .uri("/api/catalogo")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(peticion)
-                .retrieve()
-                .toEntity(Object.class);
+    public ResponseEntity<Object> crearCategoria(Map<String, Object> peticion) {
+        try {
+            return clienteCatalogo
+                    .post()
+                    .uri("/api/catalogo")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(peticion)
+                    .retrieve()
+                    .toEntity(Object.class);
+        } catch (HttpServerErrorException.ServiceUnavailable e) {
+            return ResponseEntity.status(e.getStatusCode())
+                    .body(e.getResponseBodyAs(Object.class));
+        }
     }
 
     public ResponseEntity<Object> actualizarCategoria(

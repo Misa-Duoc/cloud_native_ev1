@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import org.springframework.amqp.AmqpException;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/catalogo")
 @Validated
@@ -23,16 +26,17 @@ public class CatalogoControlador {
     }
 
     @PostMapping
-    public ResponseEntity<Categoria> crearCategoria(
-            @Valid 
-            @RequestBody 
-            CrearCategoriaPeticion peticion) {
+    public ResponseEntity<?> crearCategoria(
+            @Valid @RequestBody CrearCategoriaPeticion peticion) {
 
-        Categoria categoriaCreada = catalogoServicio.crearCategoria(peticion);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(categoriaCreada);
+        try {
+            Categoria categoriaCreada = catalogoServicio.crearCategoria(peticion);
+            return ResponseEntity.status(HttpStatus.CREATED).body(categoriaCreada);
+        } catch (AmqpException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("mensaje",
+                            "La categoría se guardó, pero no se pudo confirmar su publicación."));
+        }
     }
 
     @GetMapping
