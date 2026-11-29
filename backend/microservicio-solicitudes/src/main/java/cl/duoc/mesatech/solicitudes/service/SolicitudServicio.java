@@ -14,17 +14,29 @@ import cl.duoc.mesatech.solicitudes.repository.CategoriaLocalRepositorio;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+//Kafka
+import cl.duoc.mesatech.solicitudes.dto.SolicitudCreadaEvento;
+import cl.duoc.mesatech.solicitudes.publisher.SolicitudKafkaPublisher;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import cl.duoc.mesatech.solicitudes.dto.SolicitudEstadoCambiadoEvento;
+
 @Service
 public class SolicitudServicio {
 
     private final SolicitudRepositorio solicitudRepositorio;
     private final CategoriaLocalRepositorio categoriaLocalRepositorio;
+    private final SolicitudKafkaPublisher solicitudKafkaPublisher;
 
     public SolicitudServicio(
             SolicitudRepositorio solicitudRepositorio,
-            CategoriaLocalRepositorio categoriaLocalRepositorio) {
+            CategoriaLocalRepositorio categoriaLocalRepositorio,
+            SolicitudKafkaPublisher solicitudKafkaPublisher) {
         this.solicitudRepositorio = solicitudRepositorio;
         this.categoriaLocalRepositorio = categoriaLocalRepositorio;
+        this.solicitudKafkaPublisher = solicitudKafkaPublisher;
     }
 
     public Solicitud crearSolicitud(
@@ -47,7 +59,17 @@ public class SolicitudServicio {
                 peticion.getPrioridad().trim());
         solicitud.setUsuario(usuario.trim());
 
-        return solicitudRepositorio.save(solicitud);
+        //Agregado kafka
+        Solicitud guardada = solicitudRepositorio.save(solicitud);
+
+        solicitudKafkaPublisher.publicar(new SolicitudCreadaEvento(
+                UUID.randomUUID(),
+                guardada.getId(),
+                Instant.now(),
+                guardada.getPrioridad()
+        ));
+
+        return guardada;
     }
 
     public List<CategoriaLocal> listarCategoriasLocales() {
@@ -72,42 +94,11 @@ public class SolicitudServicio {
                 .findAllByOrderByFechaCreacionDesc();
     }
 
-    public Optional<Solicitud> actualizarEstado(
-            Long id,
-            EstadoSolicitud nuevoEstado) {
-
-        return solicitudRepositorio.findById(id).map(solicitud -> {
-            validarTransicion(
-                    solicitud.getEstado(),
-                    nuevoEstado);
-
-            solicitud.setEstado(nuevoEstado);
-            return solicitudRepositorio.save(solicitud);
-        });
-    }
-
     private void validarTransicion(
             EstadoSolicitud estadoActual,
             EstadoSolicitud nuevoEstado) {
 
-        boolean transicionValida = switch (estadoActual) {
-            case CREADA ->
-                nuevoEstado == EstadoSolicitud.ASIGNADA
-                        || nuevoEstado == EstadoSolicitud.CANCELADA;
-
-            case ASIGNADA ->
-                nuevoEstado == EstadoSolicitud.EN_PROCESO
-                        || nuevoEstado == EstadoSolicitud.CANCELADA;
-
-            case EN_PROCESO ->
-                nuevoEstado == EstadoSolicitud.RESUELTA
-                        || nuevoEstado == EstadoSolicitud.CANCELADA;
-
-            case RESUELTA ->
-                nuevoEstado == EstadoSolicitud.CERRADA;
-
-            case CERRADA, CANCELADA -> false;
-        };
+        boolean transicionValida = estadoActual.puedeCambiarA(nuevoEstado);
 
         if (!transicionValida) {
             throw new IllegalStateException(
@@ -118,4 +109,26 @@ public class SolicitudServicio {
                             + ".");
         }
     }
+
+    public Optional<Solicitud> actualizarEstado(Long id, EstadoSolicitud nuevoEstado) {
+        return solicitudRepositorio.findById(id).map(solicitud -> {
+            EstadoSolicitud estadoAnterior = solicitud.getEstado();
+            validarTransicion(estadoAnterior, nuevoEstado);
+
+            solicitud.setEstado(nuevoEstado);
+            Solicitud guardada = solicitudRepositorio.save(solicitud);
+
+            solicitudKafkaPublisher.publicar(new SolicitudEstadoCambiadoEvento(
+                    UUID.randomUUID(),
+                    guardada.getId(),
+                    Instant.now(),
+                    estadoAnterior,
+                    guardada.getEstado()
+            ));
+
+            return guardada;
+        });
+    }
+
+
 }

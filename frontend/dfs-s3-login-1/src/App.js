@@ -561,7 +561,9 @@ function App() {
         await obtenerConfiguracionAutorizada();
 
       const peticion = {
-        nombre: nombrePrioridad.trim().toUpperCase(),
+        nombre: prioridadEditandoId === null
+            ? nombrePrioridad.trim().toUpperCase()
+            : nombrePrioridad,
         descripcion: descripcionPrioridad.trim()
       };
 
